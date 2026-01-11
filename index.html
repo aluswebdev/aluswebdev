@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keletigui and Saran Wedding</title>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, Arial, sans-serif;
+        background: url("couple.jpg") center/cover no-repeat fixed;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        width: 100%;
+        max-width: 400px;
+        border-radius: 18px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      }
+      img {
+        width: 100%;
+        border-radius: 14px;
+        margin: 12px 0;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .primary {
+        background: #b03a2e;
+        color: white;
+      }
+      .secondary {
+        background: #555;
+        color: white;
+      }
+      .primary:hover {
+        background: #922b21;
+      }
+      .secondary:hover {
+        background: #777;
+      }
+      textarea {
+        width: 100%;
+        min-height: 90px;
+        resize: none;
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 10px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-family: inherit;
+      }
+      textarea:focus {
+        border-color: #b03a2e;
+      }
+      .countdown {
+        margin: 10px 0;
+        font-weight: bold;
+        font-size: 16px;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .watermark {
+        position: fixed;
+        color: rgba(255, 255, 255, 0.28);
+        font-size: 12px;
+        pointer-events: none;
+      }
+      .w1 {
+        top: 5%;
+        left: 5%;
+      }
+      .w2 {
+        top: 20%;
+        right: 5%;
+      }
+      .w3 {
+        bottom: 20%;
+        left: 10%;
+      }
+      .w4 {
+        bottom: 5%;
+        right: 10%;
+      }
+      .w5 {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Watermarks -->
+    <div class="watermark w1">Made with ❤️ by Alusine Sesay</div>
+    <div class="watermark w2">Made with ❤️ by Alusine Sesay</div>
+    <div class="watermark w3">Made with ❤️ by Alusine Sesay</div>
+    <div class="watermark w4">Made with ❤️ by Alusine Sesay</div>
+    <div class="watermark w5">Made with ❤️ by Alusine Sesay</div>
+
+    <canvas id="confetti"></canvas>
+    <div id="root"></div>
+
+    <script>
+      const { useState, useEffect, useRef } = React;
+
+      function App() {
+        const [wish, setWish] = useState("");
+        const [countdown, setCountdown] = useState("");
+        const audioRef = useRef(null);
+        const coupleNumber = "224621068088";
+        const [lang, setLang] = useState(
+          navigator.language.startsWith("fr") ? "fr" : "en"
+        );
+
+        const TEXT = {
+          en: {
+            title: "💍 Congratulations",
+            names: "Keletigui & Saran",
+            message:
+              "Big congratulations in advance on your wedding. May your home be filled with love, patience, joy, and endless blessings.",
+            celebrate: "Celebrate 🎉",
+            placeholder: "Write your message here...",
+            whatsapp: "Send via WhatsApp",
+            footer: "Built with ❤️ by Alusine Sesay",
+            countdownPrefix: "Wedding starts in: ",
+          },
+          fr: {
+            title: "💍 Félicitations",
+            names: "Keletigui & Saran",
+            message:
+              "Félicitations en avance pour votre mariage. Que votre foyer soit rempli d’amour, de patience, de joie et de bénédictions.",
+            celebrate: "Célébrer 🎉",
+            placeholder: "Écrivez votre message ici...",
+            whatsapp: "Envoyer via WhatsApp",
+            footer: "Créé avec ❤️ par Alusine Sesay",
+            countdownPrefix: "Le mariage commence dans : ",
+          },
+        };
+
+        // WhatsApp send
+        const sendWish = () => {
+          if (!wish.trim()) return;
+          const msg = `${TEXT[lang].title}\n\n${wish}\n\n— ${TEXT[lang].footer}`;
+          window.open(
+            `https://wa.me/${coupleNumber}?text=${encodeURIComponent(msg)}`,
+            "_blank"
+          );
+          setWish("");
+        };
+
+        // Confetti
+        let confettiFrame;
+        const startConfetti = () => {
+          // music fade-in
+          if (audioRef.current) {
+            audioRef.current.volume = 0;
+            audioRef.current.play().catch(() => {});
+            let v = 0;
+            const fade = setInterval(() => {
+              v += 0.05;
+              audioRef.current.volume = Math.min(v, 1);
+              if (v >= 1) clearInterval(fade);
+            }, 200);
+          }
+
+          const c = document.getElementById("confetti");
+          const ctx = c.getContext("2d");
+          function resize() {
+            c.width = window.innerWidth;
+            c.height = window.innerHeight;
+          }
+          resize();
+          window.addEventListener("resize", resize);
+
+          if (confettiFrame) cancelAnimationFrame(confettiFrame);
+
+          const piecesCount = window.innerWidth < 500 ? 80 : 120;
+          const pieces = [...Array(piecesCount)].map(() => ({
+            x: Math.random() * c.width,
+            y: Math.random() * c.height,
+            s: 5,
+            color: `hsl(${Math.random() * 360},70%,60%)`,
+          }));
+
+          const duration = 10000;
+          const start = Date.now();
+
+          function animate() {
+            const now = Date.now();
+            if (now - start > duration) {
+              ctx.clearRect(0, 0, c.width, c.height);
+              return;
+            }
+            ctx.clearRect(0, 0, c.width, c.height);
+            pieces.forEach((p) => {
+              ctx.fillStyle = p.color;
+              ctx.fillRect(p.x, p.y, p.s, p.s);
+              p.y += 3;
+              if (p.y > c.height) p.y = 0;
+            });
+            confettiFrame = requestAnimationFrame(animate);
+          }
+          animate();
+        };
+
+        // Countdown
+        useEffect(() => {
+          const weddingDate = new Date("2026-01-30T15:00:00");
+          const interval = setInterval(() => {
+            const now = new Date();
+            const diff = weddingDate - now;
+            if (diff <= 0) {
+              setCountdown("🎉");
+              clearInterval(interval);
+              return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            setCountdown(`${d}d ${h}h ${m}m ${s}s`);
+          }, 1000);
+          return () => clearInterval(interval);
+        }, []);
+
+        return React.createElement(
+          "div",
+          { className: "card" },
+          React.createElement("h1", null, TEXT[lang].title),
+          React.createElement("h2", null, TEXT[lang].names),
+          React.createElement("img", { src: "couple.jpg", alt: "Couple" }),
+          React.createElement("p", null, TEXT[lang].message),
+          React.createElement(
+            "div",
+            { className: "countdown" },
+            TEXT[lang].countdownPrefix + countdown
+          ),
+          React.createElement(
+            "button",
+            { className: "primary", onClick: startConfetti },
+            TEXT[lang].celebrate
+          ),
+          React.createElement("textarea", {
+            value: wish,
+            placeholder: TEXT[lang].placeholder,
+            onChange: (e) => {
+              setWish(e.target.value);
+              e.target.style.height = "auto";
+              e.target.style.height = e.target.scrollHeight + "px";
+            },
+          }),
+          React.createElement(
+            "button",
+            { className: "secondary", onClick: sendWish },
+            TEXT[lang].whatsapp
+          ),
+          React.createElement(
+            "button",
+            {
+              className: "secondary",
+              onClick: () => setLang(lang === "en" ? "fr" : "en"),
+            },
+            lang === "en" ? "Voir en Français" : "View in English"
+          ),
+          React.createElement("small", null, TEXT[lang].footer),
+          React.createElement("audio", {
+            ref: audioRef,
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+          })
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        React.createElement(App)
+      );
+    </script>
+  </body>
+</html>
